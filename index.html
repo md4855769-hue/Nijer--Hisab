@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#16845c">
+<title>নিজের হিসাব</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#f1f5f3;color:#17352b;font-family:Arial,sans-serif}
+header{text-align:center;padding:18px}
+header h2{color:#16845c}
+.balance{background:#16845c;color:white;padding:25px;border-radius:18px;text-align:center}
+.balance h1{font-size:34px;margin:12px}
+.stats{display:flex;gap:12px;margin:18px 0}
+.stat{background:white;padding:18px;border-radius:14px;flex:1;text-align:center}
+.stat b{display:block;margin-top:10px}
+.card{background:white;padding:18px;border-radius:16px;margin:15px 0}
+input,select,button{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{background:#16845c;color:white;border:0;font-weight:bold}
+.item{padding:13px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px}
+.delete{background:#dc4545;width:auto;padding:7px 12px}
+</style>
+</head>
+<body>
+<header>
+<h2>নিজের হিসাব</h2>
+<p>আপনার টাকা-পয়সার ব্যক্তিগত হিসাব</p>
+</header>
+
+<div class="balance">
+বর্তমান ব্যালেন্স
+<h1 id="balance">৳০</h1>
+</div>
+
+<div class="stats">
+<div class="stat">মোট আয়<b id="income">৳০</b></div>
+<div class="stat">মোট খরচ<b id="expense">৳০</b></div>
+</div>
+
+<div class="card">
+<h3>নতুন হিসাব যোগ করুন</h3>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="টাকার পরিমাণ">
+<select id="type">
+<option value="income">আয়</option>
+<option value="expense">খরচ</option>
+</select>
+<input id="note" placeholder="কিসের হিসাব?">
+<button onclick="addEntry()">হিসাব যোগ করুন</button>
+</div>
+
+<div class="card">
+<h3>হিসাবের তালিকা</h3>
+<div id="history">এখনো কোনো হিসাব নেই</div>
+</div>
+
+<script>
+let entries=JSON.parse(localStorage.getItem("nijerHisab")||"[]");
+
+function money(n){
+return "৳"+n.toLocaleString("bn-BD");
+}
+
+function save(){
+localStorage.setItem("nijerHisab",JSON.stringify(entries));
+}
+
+function render(){
+let inc=0,exp=0;
+entries.forEach(e=>{
+if(e.type==="income")inc+=e.amount;
+else exp+=e.amount;
+});
+
+document.getElementById("income").textContent=money(inc);
+document.getElementById("expense").textContent=money(exp);
+document.getElementById("balance").textContent=money(inc-exp);
+
+document.getElementById("history").innerHTML=entries.length?
+entries.map((e,i)=>`
+<div class="item">
+<span>${e.note||"হিসাব"}<br>${e.type==="income"?"আয়":"খরচ"}: ${money(e.amount)}</span>
+<button class="delete" onclick="removeEntry(${i})">মুছুন</button>
+</div>`).join(""):"এখনো কোনো হিসাব নেই";
+}
+
+function addEntry(){
+let amount=Number(document.getElementById("amount").value);
+if(!Number.isFinite(amount)||amount<=0){
+alert("সঠিক টাকার পরিমাণ লিখুন");
+return;
+}
+entries.unshift({
+amount,
+type:document.getElementById("type").value,
+note:document.getElementById("note").value.trim()
+});
+save();
+document.getElementById("amount").value="";
+document.getElementById("note").value="";
+render();
+}
+
+function removeEntry(i){
+if(confirm("এই হিসাবটি মুছে ফেলবেন?")){
+entries.splice(i,1);
+save();
+render();
+}
+}
+
+render();
+</script>
+</body>
+</html>
